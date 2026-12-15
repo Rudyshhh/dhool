@@ -4298,10 +4298,10 @@ varying vec3 vWp;uniform vec3 uA,uB;uniform float uR,uS;`+hM).replace("#include 
     void main(){vec3 d=normalize(v);float y=d.y,s=max(0.,dot(d,uSun));
      vec3 hor=vec3(1.,.52,.26),mid=vec3(.78,.40,.46),hi=vec3(.34,.27,.52),top=vec3(.09,.10,.26);
      vec3 k=mix(hor,mid,smoothstep(.0,.10,y));k=mix(k,hi,smoothstep(.08,.35,y));k=mix(k,top,smoothstep(.3,.95,y));
-     float side=dot(normalize(d.xz),normalize(uSun.xz))*.5+.5;k=mix(k*vec3(.62,.6,.95),k,pow(side,1.5));
+     float side=clamp(dot(d.xz,normalize(uSun.xz))/max(length(d.xz),1e-3)*.5+.5,0.,1.);k=mix(k*vec3(.62,.6,.95),k,pow(side,1.5));
      k+=vec3(1.,.42,.14)*pow(s,7.)*.42+vec3(1.,.55,.25)*pow(s,140.)*.8;
      k=mix(k,vec3(1.,.82,.55)*3.4,smoothstep(.99935,.99960,s));
-     vec2 c=d.xz/(y+.12)*1.6;float cl=n(c*vec2(.7,3.)+3.)*.6+n(c*vec2(1.7,7.))*.4;cl=smoothstep(.55,.85,cl)*smoothstep(.02,.12,y)*(1.-smoothstep(.35,.6,y));
+     vec2 c=d.xz/max(y+.12,.02)*1.6;float cl=n(c*vec2(.7,3.)+3.)*.6+n(c*vec2(1.7,7.))*.4;cl=smoothstep(.55,.85,cl)*smoothstep(.02,.12,y)*(1.-smoothstep(.35,.6,y));
      k=mix(k,mix(vec3(.42,.3,.48),vec3(1.,.55,.38),pow(side,3.)),cl*.5);
      if(y<0.)k=mix(hor*.9,vec3(.7,.5,.42),smoothstep(0.,-.2,y));
      gl_FragColor=vec4(k,1.);
